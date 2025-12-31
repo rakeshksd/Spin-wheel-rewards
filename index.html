@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Spin & Win - Claim Your Prize!</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --glow-color: #00f2ff;
+            --gold: #ffd700;
+            --whatsapp-green: #25D366;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: #0f0c29;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0c29 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top spacing for the title */
+        header {
+            padding: 20px 10px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 8px rgba(255,215,0,0.3));
+        }
+
+        /* Main Game Content Area */
+        main {
+            flex: 1; /* This pushes the ads to the bottom */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            padding: 10px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+
+        .pointer-arrow {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            z-index: 50;
+            filter: drop-shadow(0 0 5px red);
+        }
+
+        #wheel-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 5s cubic-bezier(0.15, 0, 0.15, 1);
+            will-change: transform;
+        }
+
+        .center-btn-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 65px;
+            height: 65px;
+            z-index: 40;
+            pointer-events: none; /* Prevents blocking clicks on the spin button below */
+        }
+
+        .btn-spin {
+            background: linear-gradient(45deg, #ff00cc, #3333ff);
+            border: none;
+            color: white;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 204, 0.6);
+            margin-top: 20px;
+            z-index: 100;
+        }
+
+        .btn-spin:active { transform: scale(0.95); }
+
+        /* Results Card */
+        #claim-card {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            margin-top: -50px; /* Slight overlap for style */
+            z-index: 110;
+        }
+
+        .prize-text { font-size: 1.8rem; color: var(--gold); font-weight: 800; margin: 10px 0; }
+        
+        .input-group { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
+        input { padding: 12px; border-radius: 8px; border: 1px solid #555; background: #000; color: #fff; font-size: 1rem; }
+
+        .whatsapp-btn { 
+            background: var(--whatsapp-green); 
+            color: white; border: none; padding: 15px; border-radius: 10px; 
+            font-weight: 700; width: 100%; cursor: pointer;
+        }
+
+        .progress-container { background: #333; height: 10px; border-radius: 5px; margin: 15px 0; overflow: hidden; }
+        #progress-fill { width: 0%; height: 100%; background: var(--whatsapp-green); transition: 0.4s; }
+
+        /* ADS AT THE BOTTOM */
+        .ad-footer {
+            width: 100%;
+            min-height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.4);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 0;
+            margin-top: auto; /* Always sticks to bottom */
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="title-text">Spin & Win Guaranteed Prize!</h1>
+    </header>
+
+    <main>
+        <div id="game-container">
+            <div class="wheel-container">
+                <!-- Red Arrow -->
+                <svg class="pointer-arrow" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 30L0 0H30L15 30Z" fill="#ff4d4d"/>
+                </svg>
+                <!-- Spin.png -->
+                <img src="spin.png" id="wheel-img" alt="Wheel">
+                <!-- Button.png (Center) -->
+                <img src="button.png" class="center-btn-img" alt="Center">
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn-spin" id="spin-btn" onclick="startSpin()">SPIN NOW</button>
+            </div>
+        </div>
+
+        <!-- Claim Section -->
+        <div id="claim-card">
+            <p>CONGRATULATIONS!</p>
+            <div class="prize-text" id="prize-display"></div>
+            <p style="font-size: 0.8rem;">To claim, enter details and share with 10 friends.</p>
+
+            <div class="input-group">
+                <input type="text" id="u-name" placeholder="Your Name">
+                <input type="tel" id="u-mobile" placeholder="Mobile Number">
+            </div>
+
+            <button class="whatsapp-btn" onclick="processShare()">SHARE ON WHATSAPP</button>
+
+            <div class="progress-container">
+                <div id="progress-fill"></div>
+            </div>
+            <p id="share-count" style="font-size: 0.7rem;">Share Progress: 0/10</p>
+
+            <button id="claim-final" class="btn-spin hidden" style="width: 100%;" onclick="alert('Claim Submitted!')">SUBMIT CLAIM</button>
+        </div>
+    </main>
+
+    <!-- Ad Area (Separated from game logic) -->
+    <div class="ad-footer">
+        <!-- Your Ads Start -->
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '70e9900b15ad90fb6498a9a09566a902',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/70e9900b15ad90fb6498a9a09566a902/invoke.js"></script>
+        <!-- Your Ads End -->
+    </div>
+
+    <script>
+        let currentRotation = 0;
+        let isSpinning = false;
+        let shareStep = 0;
+        let wonPrize = "";
+
+        const prizes = [
+            "₹100 PayTM Cash", "Movie Ticket", "iPhone 14", "Samsung TV",
+            "Smartwatch", "Bluetooth Speaker", "AirPods", "Better Luck Next Time",
+            "Amazon Voucher ₹50", "Free Coffee Coupon", "20% Discount Voucher", "Surprise Gift Box"
+        ];
+
+        function startSpin() {
+            if (isSpinning) return;
+            
+            const wheel = document.getElementById('wheel-img');
+            const spinBtn = document.getElementById('spin-btn');
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.innerText = "SPINNING...";
+
+            // Don't land on "Better Luck Next Time" (Index 7)
+            let winIndex;
+            do {
+                winIndex = Math.floor(Math.random() * 12);
+            } while (winIndex === 7);
+
+            wonPrize = prizes[winIndex];
+
+            // Calculate rotation (360/12 = 30 deg per segment)
+            const rotations = 8 + Math.floor(Math.random() * 5);
+            const targetAngle = (rotations * 360) - (winIndex * 30);
+            currentRotation += targetAngle;
+
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            // Wait for animation to finish
+            setTimeout(() => {
+                isSpinning = false;
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+                showResults();
+            }, 5200);
+        }
+
+        function showResults() {
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('title-text').innerText = "Winner Found!";
+            document.getElementById('prize-display').innerText = wonPrize;
+            document.getElementById('claim-card').style.display = 'block';
+        }
+
+        function processShare() {
+            const name = document.getElementById('u-name').value;
+            if(!name) { alert("Please enter your name first!"); return; }
+
+            const text = encodeURIComponent(`Hi! I am *${name}* and I won *${wonPrize}*! 🎁 Try your luck here: ${window.location.href}`);
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+
+            // Simulate progress
+            setTimeout(() => {
+                shareStep += 2;
+                if(shareStep > 10) shareStep = 10;
+                
+                document.getElementById('progress-fill').style.width = (shareStep * 10) + "%";
+                document.getElementById('share-count').innerText = `Share Progress: ${shareStep}/10`;
+
+                if(shareStep >= 10) {
+                    document.querySelector('.whatsapp-btn').style.display = 'none';
+                    document.getElementById('claim-final').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
